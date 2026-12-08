@@ -16,11 +16,24 @@ CREATE TABLE events (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE partners (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  slug VARCHAR(80) NOT NULL UNIQUE,
+  name VARCHAR(180) NOT NULL,
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  zoho_reference VARCHAR(100) NULL UNIQUE,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE invitations (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   event_id BIGINT UNSIGNED NOT NULL,
   invitation_token CHAR(64) NOT NULL UNIQUE,
   source ENUM('priority_crm','first_table','application','organizer') NOT NULL,
+  invitation_type ENUM('normal','partner','courtesy') NOT NULL DEFAULT 'normal',
+  partner_id BIGINT UNSIGNED NULL,
+  applied_price_cents INT UNSIGNED NOT NULL DEFAULT 0,
   test_mode TINYINT(1) NOT NULL DEFAULT 0,
   status ENUM('priority','application_received','invited','checkout_pending','checkout_created','paid','expired','cancelled') NOT NULL DEFAULT 'invited',
   invitation_number INT UNSIGNED NOT NULL,
@@ -41,6 +54,8 @@ CREATE TABLE invitations (
   seat_reservation_expires_at DATETIME NULL,
   checkout_attempt INT UNSIGNED NOT NULL DEFAULT 0,
   paid_at DATETIME NULL,
+  cancelled_at DATETIME NULL,
+  cancellation_reason VARCHAR(255) NULL,
   ticket_code VARCHAR(40) NULL UNIQUE,
   qr_token CHAR(64) NULL UNIQUE,
   ticket_status ENUM('valid','used','void') NULL,
@@ -50,10 +65,30 @@ CREATE TABLE invitations (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_invitations_event FOREIGN KEY (event_id) REFERENCES events(id),
+  CONSTRAINT fk_invitation_partner FOREIGN KEY (partner_id) REFERENCES partners(id),
   UNIQUE KEY unique_event_number (event_id, invitation_number),
   KEY idx_invitations_status (event_id, status),
+  KEY idx_invitation_partner_status (partner_id, status),
   KEY idx_invitations_expiry (expires_at),
   KEY idx_invitations_seat_reservation (event_id, seat_reservation_expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE event_partner_allocations (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  event_id BIGINT UNSIGNED NOT NULL,
+  partner_id BIGINT UNSIGNED NOT NULL,
+  invitation_type ENUM('partner','courtesy') NOT NULL,
+  price_cents INT UNSIGNED NOT NULL DEFAULT 0,
+  capacity SMALLINT UNSIGNED NULL,
+  starts_at DATETIME NULL,
+  expires_at DATETIME NULL,
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_partner_allocation_event FOREIGN KEY (event_id) REFERENCES events(id),
+  CONSTRAINT fk_partner_allocation_partner FOREIGN KEY (partner_id) REFERENCES partners(id),
+  UNIQUE KEY unique_event_partner_type (event_id, partner_id, invitation_type),
+  KEY idx_partner_allocation_active (event_id, active)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE stripe_webhook_events (
