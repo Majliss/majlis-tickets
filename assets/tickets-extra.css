@@ -1,0 +1,254 @@
+.interests-heading { margin-top: 42px; }
+
+select,
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 13px 14px;
+  border: 1px solid #d7d3ca;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+  font: 15px/1.5 var(--sans);
+  outline: none;
+}
+
+textarea { resize: vertical; min-height: 104px; }
+
+select:focus,
+textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(200, 159, 90, .18);
+}
+
+.topic-pending {
+  margin: 12px 0 0;
+  padding: 11px 13px;
+  border-left: 2px solid var(--gold);
+  background: #fbf5e9;
+  color: #695c47;
+  font-size: 13px;
+}
+
+.consent {
+  margin-top: 20px;
+  padding: 14px;
+  border: 1px solid #d7d3ca;
+  border-radius: 7px;
+  color: #536078;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.consent legend { padding: 0 4px; font-size: 13px; font-weight: 600; }
+
+.consent label { display: inline-flex; gap: 7px; align-items: center; margin: 8px 18px 0 0; }
+
+.consent input {
+  width: auto;
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.optional { color: var(--soft); font-size: 12px; font-weight: 400; }
+
+/* El QR real es una imagen única, no la cuadrícula decorativa del prototipo. */
+.ticket-footer .qr {
+  display: block;
+  padding: 3px;
+}
+
+.ticket-footer .qr img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+}
+
+/* La vista digital reproduce la proporción y composición de la entrada PDF. */
+.confirmed .ticket {
+  width: min(100%, 540px);
+  min-height: 0;
+  aspect-ratio: 540 / 350;
+  margin-bottom: 23px;
+  padding: 0;
+}
+
+.confirmed .ticket-top,
+.confirmed .ticket-body,
+.confirmed .ticket-details,
+.confirmed .ticket-footer {
+  position: absolute;
+  z-index: 2;
+}
+
+.confirmed .ticket-top {
+  top: 7.1%;
+  left: 4.8%;
+  right: 5.2%;
+}
+
+.confirmed .ticket .brand-logo { height: 16px; }
+.confirmed .ticket-top p { font-size: 8px; }
+.confirmed .ticket-top p em { font-size: 12px; }
+.confirmed .ticket-top p b { font-size: 22px; }
+
+.confirmed .ticket-body {
+  top: 26.5%;
+  left: 4.8%;
+  padding: 0;
+}
+
+.confirmed .ticket-body p { margin-bottom: 9px; font-size: 8px; }
+.confirmed .ticket-body p em { font-size: 12px; }
+.confirmed .ticket h2 { font-size: 29px; }
+
+.confirmed .ticket-details {
+  top: 48.6%;
+  left: 4.8%;
+  right: 4.8%;
+  height: 20.7%;
+  padding: 11px 0;
+  gap: 14px;
+}
+
+.confirmed .ticket-details span,
+.confirmed .ticket-footer span { font-size: 8px; }
+.confirmed .ticket-details b { margin-top: 4px; font-size: 14px; }
+
+.confirmed .ticket-footer {
+  top: 74.3%;
+  left: 4.8%;
+  right: 6%;
+  gap: 18px;
+  padding: 0;
+  align-items: center;
+}
+
+.confirmed .ticket-footer .qr {
+  width: 104px;
+  flex-basis: 104px;
+  padding: 3px;
+  border-radius: 4px;
+}
+
+.confirmed .ticket-footer h3 { margin: 3px 0 2px; font-size: 20px; }
+.confirmed .ticket-footer code { font-size: 8px; }
+
+@media (max-width: 620px) {
+  .confirmed .ticket-top p b { font-size: clamp(15px, 5vw, 22px); }
+  .confirmed .ticket h2 { font-size: clamp(20px, 7.2vw, 29px); }
+  .confirmed .ticket-details b { font-size: clamp(9px, 3.2vw, 14px); }
+  .confirmed .ticket-footer { gap: clamp(8px, 3vw, 18px); }
+  .confirmed .ticket-footer .qr { width: 19.3%; flex-basis: 19.3%; }
+  .confirmed .ticket-footer h3 { font-size: clamp(13px, 4.5vw, 20px); }
+}
+
+/* La previsualización web usa el mismo formato vertical de la entrada oficial. */
+.confirmed .ticket {
+  width: min(100%, 380px);
+  aspect-ratio: 293 / 443;
+}
+
+.confirmed .ticket-top { top: 4.5%; left: 8.2%; right: 7%; }
+.confirmed .ticket .brand-logo { height: 20px; }
+.confirmed .ticket-top p { font-size: 7px; }
+.confirmed .ticket-top p em { font-size: 11px; }
+.confirmed .ticket-top p b { font-size: 19px; }
+
+.confirmed .ticket-body { top: 31.5%; left: 8.2%; }
+.confirmed .ticket-body p { margin-bottom: 9px; font-size: 8px; }
+.confirmed .ticket h2 { font-size: 23px; }
+.confirmed .ticket h2 em { display: block; margin-top: -2px; font-size: 44px; }
+
+.confirmed .ticket-details {
+  top: 56.4%;
+  left: 8.2%;
+  right: 8.2%;
+  height: 12.8%;
+  padding: 10px 0;
+  gap: 8px;
+}
+
+.confirmed .ticket-details span,
+.confirmed .ticket-footer span { font-size: 7px; }
+.confirmed .ticket-details b { font-size: 11px; }
+.confirmed .ticket-details div:last-child { text-align: right; }
+
+.confirmed .ticket-footer {
+  top: 72%;
+  left: 8.2%;
+  right: 6.5%;
+  gap: 14px;
+}
+
+.confirmed .ticket-footer .qr {
+  width: 35%;
+  flex-basis: 35%;
+  padding: 4px;
+}
+
+.confirmed .ticket-footer h3 { font-size: clamp(16px, 5.5vw, 22px); }
+.confirmed .ticket-footer code { font-size: 8px; }
+
+@media (max-width: 420px) {
+  .confirmed .ticket h2 { font-size: 20px; }
+  .confirmed .ticket h2 em { font-size: 37px; }
+  .confirmed .ticket-details b { font-size: 9px; }
+  .confirmed .ticket-footer { gap: 10px; }
+  .confirmed .ticket-footer h3 { font-size: 17px; }
+}
+
+/* La página muestra el PDF oficial, no una segunda versión del diseño. */
+.official-ticket-preview {
+  width: min(100%, 560px);
+  aspect-ratio: 293 / 443;
+  margin: 0 auto 23px;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 16px 36px rgba(7, 11, 22, .18);
+  background: #121212;
+}
+
+.official-ticket-preview iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #121212;
+}
+
+/* La vista usa exactamente la misma plantilla maestra que el PDF. */
+.confirmed .ticket {
+  width: min(100%, 380px);
+  aspect-ratio: 293 / 443;
+  min-height: 0;
+  margin: 0 auto 23px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 17px;
+  background: #0c1720;
+  box-shadow: 0 16px 36px rgba(7, 11, 22, .25);
+  color: #fffdf7;
+  text-align: left;
+}
+
+.confirmed .ticket::after { display: none; }
+.confirmed .ticket > * { position: absolute; z-index: 1; margin: 0; }
+.confirmed .ticket > .ticket-template { z-index: 0; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ticket-number { top: 8.8%; right: 12.8%; width: 15%; color: #fffdf7; font: 400 clamp(11px, 3.4vw, 13px)/1 "Source Serif 4", Georgia, serif; text-align: center; white-space: nowrap; }
+.ticket-date { top: 62.75%; left: 5.1%; width: 24%; color: #fffdf7; font: 500 clamp(8px, 2.7vw, 10px)/1.1 Inter, Arial, sans-serif; text-align: center; white-space: nowrap; }
+.ticket-time { top: 63.2%; left: 36.5%; width: 15%; color: #fffdf7; font: 500 clamp(8px, 2.7vw, 10px)/1.1 Inter, Arial, sans-serif; text-align: center; white-space: nowrap; }
+.ticket-venue { top: 62.75%; right: 5%; width: 31%; color: #fffdf7; font: 600 clamp(8px, 2.35vw, 9px)/1.1 Inter, Arial, sans-serif; text-align: center; white-space: nowrap; }
+.ticket-address { top: 66.1%; right: 5%; width: 31%; color: #aaa8a7; font: 400 clamp(6px, 1.65vw, 7px)/1.1 Inter, Arial, sans-serif; text-align: center; white-space: nowrap; }
+.ticket-qr-wrap { top: 70%; left: 8.2%; width: 34.1%; aspect-ratio: 1; padding: 1.7%; border-radius: 7%; background: #f8f3e8; }
+.ticket-qr-wrap img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ticket-guest { top: 74.7%; left: 41%; width: 40%; color: #fffdf7; font: 400 clamp(15px, 5.2vw, 21px)/1.12 "Source Serif 4", Georgia, serif; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ticket-code { top: 79.8%; left: 45.3%; width: 31.4%; color: #aaa8a7; font: 400 clamp(7px, 2.25vw, 9px)/1.1 "Courier New", monospace; letter-spacing: .12em; text-align: center; white-space: nowrap; }
+
+@media (max-width: 420px) {
+  .confirmed .ticket { width: min(100%, 350px); }
+  .ticket-guest { font-size: clamp(14px, 5vw, 19px); }
+}

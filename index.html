@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Tu invitación | Majlis</title>
+  <link rel="icon" href="assets/favicon.svg?v=20261125-3" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/favicon.svg?v=20261125-3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/tickets.css">
+  <link rel="stylesheet" href="assets/tickets-extra.css">
+  <link rel="stylesheet" href="assets/logo.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="https://majlis.es/" aria-label="Majlis">
+        <img class="brand-logo" src="https://majlis.es/assets/brand/majlis-inline-primary-light.svg" alt="Majlis">
+      </a>
+      <p>Invitación privada</p>
+    </header>
+
+    <section class="invite" id="invite-view" aria-labelledby="title">
+      <div class="eyebrow"><span></span> Segunda Mesa · Madrid</div>
+      <h1 id="title">Te hemos guardado <em>una silla.</em></h1>
+      <p class="lead">Nos alegra invitarte a la segunda mesa de Majlis. Confirma tus datos y realiza tu aportación de participación mientras queden plazas disponibles.</p>
+
+      <div class="event-card" aria-label="Datos del evento">
+        <div class="event-title"><span>26</span><div><b>Diciembre</b><small>Sábado · 2026</small></div></div>
+        <dl>
+          <div><dt>Hora</dt><dd>10:00 - 13:30</dd></div>
+          <div><dt>Lugar</dt><dd>Talent Garden Madrid<small>C. de Juan de Mariana, 15 · 28045 Madrid</small></dd></div>
+          <div><dt>Aportación</dt><dd>30,99 €<small>Para apoyar la organización</small></dd></div>
+        </dl>
+      </div>
+
+      <aside class="deadline"><span aria-hidden="true">◷</span><p><b>Tu invitación es personal.</b> Podrás completar tu aportación mientras queden plazas disponibles.</p></aside>
+
+      <form id="invite-form" novalidate>
+        <div class="form-heading"><span>01</span><h2>Confirma tus datos</h2></div>
+        <p class="form-intro">La entrada es personal y quedará a nombre de la persona que realiza la aportación.</p>
+        <div class="fields two">
+          <label>Nombre<input name="firstName" autocomplete="given-name" required></label>
+          <label>Apellidos<input name="lastName" autocomplete="family-name" required></label>
+        </div>
+        <div class="fields two">
+          <label>Correo electrónico<input name="email" type="email" autocomplete="email" required></label>
+          <label>Teléfono<input name="phone" type="tel" autocomplete="tel" required></label>
+        </div>
+        <div class="form-heading interests-heading"><span>02</span><h2>Comparte tus intereses</h2></div>
+        <p class="form-intro">Esto nos ayuda a preparar mejores conversaciones y se guardará en tu perfil de Majlis.</p>
+        <div id="topic-fields" hidden>
+          <label>Primera opción<select name="topicFirst"></select></label>
+          <label>Segunda opción<select name="topicSecond"></select></label>
+          <label>Tercera opción<select name="topicThird"></select></label>
+        </div>
+        <p class="topic-pending" id="topic-pending">Los temas de esta edición se confirmarán próximamente.</p>
+        <label>¿Qué otros temas te interesan? <span class="optional">Opcional</span><textarea name="otherTopics" rows="3" maxlength="1000" placeholder="Otros temas que te gustaría explorar."></textarea></label>
+        <label>¿Qué te gustaría llevarte del encuentro? <span class="optional">Opcional</span><textarea name="expectations" rows="4" maxlength="1000" placeholder="Cuéntanos qué te gustaría descubrir, conversar o aportar."></textarea></label>
+        <fieldset class="consent"><legend>¿Aceptas aparecer en las fotos y vídeos del encuentro?</legend><label><input type="radio" name="photoVideoConsent" value="yes" required> Sí</label><label><input type="radio" name="photoVideoConsent" value="no"> No</label></fieldset>
+        <label>¿Tienes alguna alergia o intolerancia? <span class="optional">Opcional, para el catering</span><textarea name="allergies" rows="3" maxlength="500" placeholder="Indica cualquier alergia o intolerancia alimentaria."></textarea></label>
+        <p class="privacy">Tu aportación será procesada por Stripe. Majlis no almacena datos de tarjeta.</p>
+        <button class="primary" type="submit">Confirmar aportación <span aria-hidden="true">→</span></button>
+        <p class="fineprint">Tu aportación apoya la organización del encuentro. La entrada es personal y no transferible. No se emite factura; Stripe facilitará el recibo de la operación.</p>
+      </form>
+    </section>
+
+    <section class="confirmed" id="confirmed-view" aria-labelledby="confirmed-title" hidden>
+      <div class="success-mark" aria-hidden="true">✓</div>
+      <div class="eyebrow"><span></span> Aportación confirmada</div>
+      <h1 id="confirmed-title">Tu silla está <em>reservada.</em></h1>
+      <p class="lead">Esta es tu entrada oficial. Puedes descargar exactamente la misma versión en PDF.</p>
+      <article class="ticket" id="ticket-card" aria-label="Entrada de Majlis" hidden>
+        <img class="ticket-template" src="data/ticket-template-clean.png" alt="">
+        <p class="ticket-number" id="ticket-number"></p>
+        <p class="ticket-date" id="ticket-date"></p>
+        <p class="ticket-time" id="ticket-time"></p>
+        <p class="ticket-venue" id="ticket-venue"></p>
+        <p class="ticket-address" id="ticket-address"></p>
+        <div class="ticket-qr-wrap"><img id="ticket-qr" alt="Código QR de tu entrada"></div>
+        <p class="ticket-guest" id="ticket-name"></p>
+        <code class="ticket-code" id="ticket-code"></code>
+      </article>
+      <div class="official-ticket-preview" id="official-ticket-preview" hidden>
+        <iframe id="ticket-pdf-preview" title="Vista previa de tu entrada oficial"></iframe>
+      </div>
+      <div class="ticket-actions">
+        <button class="primary" type="button" id="download">Descargar entrada oficial (PDF) <span aria-hidden="true">↓</span></button>
+        <button class="secondary" type="button" id="save-qr">Guardar QR</button>
+        <button class="secondary" type="button" id="calendar">Añadir al calendario</button>
+      </div>
+      <p class="fineprint center">Tu entrada es personal y se ha emitido tras la confirmación segura de tu aportación en Stripe.</p>
+    </section>
+    <section class="sold-out" id="sold-out-view" aria-labelledby="sold-out-title" hidden>
+      <div class="sold-out-mark" aria-hidden="true">✦</div>
+      <div class="eyebrow"><span></span> Segunda Mesa · Madrid</div>
+      <h1 id="sold-out-title">El aforo está <em>completo.</em></h1>
+      <p class="lead">Las plazas de esta edición ya se han cubierto. Gracias de verdad por tu interés; esperamos compartir mesa contigo en el próximo encuentro de Majlis.</p>
+      <article class="sold-out-card"><span>Majlis</span><p>Una mesa abierta para seguir encontrándonos.</p></article>
+      <a class="secondary sold-out-link" href="https://majlis.es/">Volver a Majlis</a>
+    </section>
+  </main>
+  <footer>Una mesa abierta. <span>Desde Mayrit, nace Majlis.</span></footer>
+  <script src="assets/tickets.js?v=20261127-4"></script>
+</body>
+</html>

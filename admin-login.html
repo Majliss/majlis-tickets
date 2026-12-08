@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+  <title>Acceso de organización | Majlis</title>
+  <link rel="icon" href="assets/favicon.svg?v=20261125-3" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/tickets.css">
+  <link rel="stylesheet" href="assets/logo.css">
+</head>
+<body class="admin-body">
+  <main class="shell" style="padding-top:12vh;max-width:520px">
+    <a class="brand" href="https://majlis.es/" aria-label="Majlis"><img class="brand-logo" src="https://majlis.es/assets/brand/majlis-inline-primary-light.svg" alt="Majlis"></a>
+    <section class="admin-card" style="margin-top:28px">
+      <div class="eyebrow"><span></span> Organización</div>
+      <h1 style="font-size:42px">Panel privado</h1>
+      <p class="form-intro">Introduce tu código de acceso para continuar.</p>
+      <form id="login-form" class="admin-login" style="max-width:none;margin:0">
+        <label>Código de acceso<input name="token" type="password" autocomplete="current-password" required autofocus></label>
+        <button class="primary" type="submit">Entrar al panel</button>
+        <p class="fineprint" id="error" role="alert"></p>
+      </form>
+    </section>
+  </main>
+  <script>
+    const appBasePath = location.pathname.split('/organizacion/')[0] || '';
+    document.getElementById('login-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget, button = form.querySelector('button'), error = document.getElementById('error');
+      button.disabled = true; error.textContent = '';
+      const response = await fetch(`${appBasePath}/api/admin/session`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: form.token.value }) });
+      if (response.ok) { location.replace(`${appBasePath}/admin.html`); return; }
+      const body = await response.json().catch(() => ({}));
+      error.textContent = body.error || 'No se ha podido iniciar sesión.';
+      button.disabled = false;
+    });
+  </script>
+</body>
+</html>

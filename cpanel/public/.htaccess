@@ -1,0 +1,9 @@
+RewriteEngine On
+
+# No exponer configuración, dependencias ni fuentes PHP.
+RewriteRule ^(?:\.env|composer\.(?:json|lock)|database\.sql|src)(?:/|$) - [F,L]
+
+# En cPanel la carpeta public debe ser el Document Root de /invitaciones/.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]

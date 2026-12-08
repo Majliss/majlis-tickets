@@ -1,0 +1,5 @@
+node_modules
+.env
+work
+npm-debug.log*
+data/invitations.json

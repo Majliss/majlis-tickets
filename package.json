@@ -1,0 +1,24 @@
+{
+  "name": "tickets-majlis",
+  "version": "1.0.0",
+  "description": "Prototipo visual inicial para `tickets.majlis.es`. Incluye la página privada de invitación y un primer diseño de panel de organización.",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "build:cpanel": "node scripts/build-cpanel.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "mysql2": "^3.24.6",
+    "pdfkit": "^0.20.2",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

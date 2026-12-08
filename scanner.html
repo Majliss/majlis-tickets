@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Control de acceso | Majlis</title>
+  <link rel="icon" href="assets/favicon.svg?v=20261125-3" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/scanner.css">
+</head>
+<body>
+  <main class="scanner-shell">
+    <header><a href="admin.html">MAJLIS</a><span>Control de acceso</span></header>
+    <section id="unlock" class="panel">
+      <p class="eyebrow">ORGANIZACIÓN</p>
+      <h1>Validar entradas</h1>
+      <p>Introduce el código de organización del día del evento. No se guarda en el navegador.</p>
+      <form id="unlock-form"><label>Código de organización<input id="access-code" type="password" autocomplete="off" required></label><button>Activar escáner</button></form>
+    </section>
+    <section id="scanner" hidden>
+      <div class="camera"><video id="camera" playsinline muted></video><div class="target"></div></div>
+      <p id="camera-status">Iniciando cámara…</p>
+      <div class="manual panel"><p class="eyebrow">ALTERNATIVA</p><form id="manual-form"><label>Contenido del QR<input id="manual-qr" autocomplete="off" placeholder="MAJLIS:TICKET:…" required></label><button>Validar manualmente</button></form></div>
+      <article id="result" class="result" hidden aria-live="polite"></article>
+    </section>
+  </main>
+  <script src="assets/scanner.js"></script>
+</body>
+</html>

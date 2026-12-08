@@ -1,0 +1,9 @@
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 31px;
+}
+
+.ticket .brand-logo {
+  height: 23px;
+}

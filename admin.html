@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Panel de eventos | Majlis</title><link rel="icon" href="assets/favicon.svg?v=20261125-3" type="image/svg+xml"><link rel="stylesheet" href="assets/tickets.css"><link rel="stylesheet" href="assets/logo.css"></head>
+<body class="admin-body"><header class="admin-top"><a class="brand" href="https://majlis.es/" aria-label="Majlis"><img class="brand-logo" src="https://majlis.es/assets/brand/majlis-inline-primary.svg" alt="Majlis"></a><p>Panel privado</p><span class="admin-user">Organización</span></header>
+<main class="admin-shell dashboard"><section class="dashboard-hero"><div><div class="eyebrow"><span></span> Evento activo</div><h1>Segunda mesa<br><em>Madrid</em></h1><p class="dashboard-meta">26 de diciembre · Talent Garden Madrid</p></div><div class="dashboard-actions"><a class="primary compact" href="review-access.html">Gestionar invitaciones <span>↗</span></a><button class="secondary" id="refresh-table" type="button">Actualizar datos</button></div></section>
+<section class="dashboard-stats" aria-label="Resumen del evento"><article><small>Plazas disponibles</small><strong id="available">—</strong><span>de <b id="capacity">—</b> plazas</span></article><article><small>Aportaciones</small><strong id="paid">—</strong><span>confirmadas</span></article><article><small>Reservas activas</small><strong id="reserved">—</strong><span>en proceso de pago</span></article><article><small>Invitaciones</small><strong id="invited">—</strong><span>enviadas</span></article></section>
+<section class="admin-card capacity-card"><div class="card-title"><div><div class="eyebrow"><span></span> Aforo y pagos</div><h2>Control de plazas</h2><p>Las plazas se reservan mientras la persona completa el pago y se liberan automáticamente si no finaliza.</p></div><span class="capacity-note">Configuración por evento</span></div><div id="capacity-settings" class="capacity-settings"><p>Cargando configuración…</p></div></section>
+<section class="admin-card guests-card"><div class="card-title"><div><div class="eyebrow"><span></span> Seguimiento</div><h2>Invitaciones y asistentes</h2><p>Consulta el estado general aquí. Los datos completos y la selección de personas están en Revisar CRM.</p></div><div class="guest-actions"><label class="event-filter">Evento<select id="event-filter" aria-label="Filtrar por evento"></select></label><label class="status-filter">Estado<select id="status-filter" aria-label="Filtrar por estado"></select></label><label class="name-filter">Buscar persona<input id="name-filter" type="search" placeholder="Nombre o apellidos" autocomplete="off"></label><a class="secondary" href="review-access.html">Revisar CRM</a></div></div><div id="summary-table" class="empty"><div class="empty-seat"><i></i></div><h3>Aún no hay invitaciones</h3><p>Cuando añadáis contactos a la campaña de Zoho, aparecerán aquí automáticamente.</p></div></section>
+<section class="admin-card scanner scanner-card"><div><div class="eyebrow"><span></span> Día del evento</div><h2>Validar entradas</h2><p>Abre el escáner desde un móvil y valida cada código QR al acceder.</p></div><a class="primary compact" href="scanner.html">Abrir escáner QR <span>↗</span></a></section></main>
+<script>(()=>{const safe=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));const refresh=document.getElementById('refresh-table');const capacityBox=document.getElementById('capacity-settings');async function loadCapacity(){const r=await fetch('api/admin/capacity'),d=await r.json();if(!r.ok)throw new Error(d.error||'No se pudo cargar el aforo.');const events=d.events||[];const active=events.find(e=>/segunda mesa/i.test(e.name))||events[0];document.getElementById('capacity').textContent=active?active.capacity:'—';document.getElementById('available').textContent=active?active.available:'—';document.getElementById('reserved').textContent=active?active.reserved:'—';capacityBox.innerHTML=events.length?events.map(e=>`<form class="capacity-form" data-slug="${safe(e.slug)}"><div class="capacity-event"><small>Evento</small><strong>${safe(e.name)}</strong><span><b>${e.paid}</b> confirmadas <i></i> <b>${e.reserved}</b> reservadas</span></div><label>Plazas máximas<input name="capacity" type="number" min="1" max="5000" required value="${e.capacity}"></label><label>Tiempo de reserva<input name="minutes" type="number" min="5" max="30" required value="${e.reservationMinutes}"><small>minutos</small></label><div class="capacity-action"><small>Acción</small><button class="secondary" type="submit">Guardar cambios</button></div></form>`).join(''):'<p>Aún no hay eventos configurados.</p>';capacityBox.querySelectorAll('form').forEach(form=>form.addEventListener('submit',saveCapacity));}async function saveCapacity(event){event.preventDefault();const form=event.currentTarget,button=form.querySelector('button');button.disabled=true;button.textContent='Guardando…';try{const r=await fetch('api/admin/capacity',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({slug:form.dataset.slug,capacity:Number(form.capacity.value),reservationMinutes:Number(form.minutes.value)})}),d=await r.json();if(!r.ok)throw new Error(d.error||'No se pudo guardar.');await loadCapacity()}catch(error){alert(error.message)}finally{button.disabled=false;button.textContent='Guardar cambios'}}function emptyGuests(){return '<div class="empty-seat"><i></i></div><h3>Aún no hay invitaciones</h3><p>Cuando añadáis contactos a la campaña de Zoho, aparecerán aquí automáticamente.</p>'}async function load(){refresh.disabled=true;refresh.textContent='Actualizando…';try{const [invitationResponse]=await Promise.all([fetch('api/admin/invitations'),loadCapacity()]);const d=await invitationResponse.json();if(!invitationResponse.ok){location.replace('admin.html');return}const list=d.invitations||[];document.getElementById('paid').textContent=list.filter(i=>i.paymentStatus==='Pagado').length;document.getElementById('invited').textContent=list.filter(i=>i.status==='Invitado'||i.status==='Checkout creado'||i.status==='Entrada emitida').length;const box=document.getElementById('summary-table');box.className=list.length?'invitation-table-wrap':'empty';box.innerHTML=list.length?'<table class="invitation-table"><thead><tr><th>Invitado</th><th>Estado</th><th>Evento</th><th>Aportación</th></tr></thead><tbody>'+list.map(i=>`<tr><td><strong>${safe(i.firstName)}</strong></td><td><span class="status">${safe(i.status)}</span></td><td>${safe(i.event)}</td><td>${safe(i.paymentStatus||'Pendiente')}</td></tr>`).join('')+'</tbody></table>':emptyGuests()}catch{document.querySelectorAll('.dashboard-stats strong').forEach(e=>e.textContent='—');capacityBox.innerHTML='<p>No se pudo cargar el control de plazas.</p>'}finally{refresh.disabled=false;refresh.textContent='Actualizar datos'}}refresh.addEventListener('click',load);load()})();</script>
+<script>
+(() => {
+  const safe = value => String(value || '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[char]));
+  const filter = document.getElementById('event-filter');
+  const statusFilter = document.getElementById('status-filter');
+  const nameFilter = document.getElementById('name-filter');
+  let allInvitations = [];
+  let refresh = document.getElementById('refresh-table');
+  const freshRefresh = refresh.cloneNode(true);
+  refresh.replaceWith(freshRefresh);
+  refresh = freshRefresh;
+
+  function emptyGuests() { return '<div class="empty-seat"><i></i></div><h3>No hay invitaciones para este evento</h3><p>Cuando añadáis contactos a la campaña de Zoho, aparecerán aquí automáticamente.</p>'; }
+  function fichaMarkup(detail) {
+    const contact = detail.contact || {};
+    const values = [
+      ['Nombre', contact.name], ['Correo', contact.email], ['Teléfono', contact.phone],
+      ['LinkedIn', contact.linkedin], ['Sector', contact.sector], ['Cargo', contact.title],
+      ['Estado', detail.attendance], ['Aportación', detail.paymentStatus], ['Entrada', detail.ticket?.code || 'Aún no emitida']
+    ].filter(([, value]) => value);
+    const paymentLink = String(detail.invitationUrl || '');
+    const safePaymentLink = paymentLink.startsWith('https://majlis.es/tickets/') ? paymentLink : '';
+    return `<tr class="invitation-detail-row"><td colspan="4"><div class="inline-invitation-detail"><div class="inline-detail-heading"><strong>Ficha de ${safe(contact.name || detail.name)}</strong><button class="inline-detail-close" type="button">Cerrar</button></div><div class="inline-detail-grid">${values.map(([label, value]) => `<p><small>${safe(label)}</small><span>${safe(value)}</span></p>`).join('')}</div>${safePaymentLink ? `<a class="inline-payment-link" href="${safe(safePaymentLink)}" target="_blank" rel="noopener">Abrir enlace personal ↗</a>` : ''}${detail.responses ? `<div class="inline-responses"><small>Respuestas</small><pre>${safe(detail.responses)}</pre></div>` : ''}</div></td></tr>`;
+  }
+  async function toggleFicha(button) {
+    const row = button.closest('tr');
+    const openDetail = row.nextElementSibling;
+    if (openDetail?.classList.contains('invitation-detail-row')) { openDetail.remove(); return; }
+    button.disabled = true;
+    button.textContent = 'Cargando…';
+    try {
+      const response = await fetch(`api/admin/invitations/${encodeURIComponent(button.dataset.id)}`);
+      if (response.status === 401) {
+        row.insertAdjacentHTML('afterend', '<tr class="invitation-detail-row"><td colspan="4"><div class="inline-invitation-detail access-needed">Para ver la ficha completa, abre primero <a href="review-access.html">Revisar CRM</a> e introduce el código específico.</div></td></tr>');
+        return;
+      }
+      const detail = await response.json();
+      if (!response.ok) throw new Error(detail.error || 'No se pudo cargar la ficha.');
+      row.insertAdjacentHTML('afterend', fichaMarkup(detail));
+      row.nextElementSibling.querySelector('.inline-detail-close').addEventListener('click', () => row.nextElementSibling.remove());
+    } catch (error) {
+      row.insertAdjacentHTML('afterend', `<tr class="invitation-detail-row"><td colspan="4"><div class="inline-invitation-detail access-needed">${safe(error.message)}</div></td></tr>`);
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Ver ficha';
+    }
+  }
+  function render() {
+    const selected = filter.value;
+    const selectedStatus = statusFilter.value;
+    const query = nameFilter.value.trim().toLocaleLowerCase('es');
+    const list = allInvitations.filter(invitation => (!selected || invitation.event === selected) && (!selectedStatus || invitation.status === selectedStatus) && (!query || `${invitation.firstName} ${invitation.lastName || ''}`.toLocaleLowerCase('es').includes(query)));
+    document.getElementById('paid').textContent = list.filter(invitation => invitation.paymentStatus === 'Pagado').length;
+    document.getElementById('invited').textContent = list.filter(invitation => ['Invitado', 'Checkout creado', 'Entrada emitida'].includes(invitation.status)).length;
+    const box = document.getElementById('summary-table');
+    box.className = list.length ? 'invitation-table-wrap' : 'empty';
+    box.innerHTML = list.length ? '<table class="invitation-table"><thead><tr><th>Invitado</th><th>Estado</th><th>Evento</th><th>Acceso</th></tr></thead><tbody>' + list.map(invitation => `<tr><td><strong>${safe(invitation.firstName)}</strong><button class="view-invitation-detail" type="button" data-id="${safe(invitation.number)}">Ver ficha</button></td><td><span class="status">${safe(invitation.status)}</span></td><td>${safe(invitation.event)}</td><td><span class="status">${safe(invitation.accessStatus || 'Sin entrada')}</span></td></tr>`).join('') + '</tbody></table>' : emptyGuests();
+    box.querySelectorAll('.view-invitation-detail').forEach(button => button.addEventListener('click', () => toggleFicha(button)));
+  }
+  function populateFilter() {
+    const previous = filter.value;
+    const events = [...new Set(allInvitations.map(invitation => invitation.event).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+    filter.innerHTML = '<option value="">Todos los eventos</option>' + events.map(event => `<option value="${safe(event)}">${safe(event)}</option>`).join('');
+    const secondTable = events.find(event => /segunda mesa.*madrid/i.test(event));
+    filter.value = events.includes(previous) ? previous : (secondTable || '');
+    const statuses = [...new Set(allInvitations.map(invitation => invitation.status).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+    const previousStatus = statusFilter.value;
+    statusFilter.innerHTML = '<option value="">Todos los estados</option>' + statuses.map(status => `<option value="${safe(status)}">${safe(status)}</option>`).join('');
+    statusFilter.value = statuses.includes(previousStatus) ? previousStatus : '';
+  }
+  async function loadGuests() {
+    refresh.disabled = true;
+    refresh.textContent = 'Actualizando…';
+    try {
+      const response = await fetch('api/admin/invitations');
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'No se pudieron cargar las invitaciones.');
+      allInvitations = data.invitations || [];
+      populateFilter();
+      render();
+    } catch (error) {
+      document.getElementById('summary-table').className = 'empty';
+      document.getElementById('summary-table').innerHTML = '<p>No se pudieron cargar las invitaciones.</p>';
+    } finally {
+      refresh.disabled = false;
+      refresh.textContent = 'Actualizar datos';
+    }
+  }
+  filter.addEventListener('change', render);
+  statusFilter.addEventListener('change', render);
+  nameFilter.addEventListener('input', render);
+  refresh.addEventListener('click', loadGuests);
+  loadGuests();
+})();
+</script>
+</body></html>

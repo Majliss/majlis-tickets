@@ -1,0 +1,19 @@
+# Secretos y configuración exclusiva de cada entorno
+.env
+.env.*
+!.env.example
+
+# Dependencias y paquetes reproducibles
+node_modules/
+dist/
+
+# Datos reales, PDFs emitidos y marcas temporales del servidor
+data/invitations.json
+data/pdfs/
+tmp/
+restart-marker.txt
+
+# Archivos del sistema y del editor
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<body style="margin:0;background:#f5f0e6;color:#15203a;font-family:Arial,sans-serif">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:32px 16px">
+    <tr><td align="center">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#fffdf9">
+        <tr><td style="padding:32px 36px;background:#091023;color:#f5f0e6">
+          <div style="font-family:Georgia,serif;font-size:24px;letter-spacing:3px">MAJLIS</div>
+          <div style="margin-top:20px;color:#edd9ac;font-size:12px;letter-spacing:2px">PAGO CONFIRMADO</div>
+        </td></tr>
+        <tr><td style="padding:38px 36px">
+          <h1 style="margin:0 0 18px;font:36px/1.1 Georgia,serif;color:#15203a">Tu silla está reservada.</h1>
+          <p style="margin:0 0 22px;line-height:1.6">Hola, {{firstName}}. Hemos confirmado tu pago para <b>{{eventName}}</b>.</p>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:26px 0;background:#091023;color:#f5f0e6">
+            <tr><td style="padding:20px"><b>{{eventDate}}</b><br><span style="color:#bec5d2">{{eventTime}} · {{venue}}</span><br><span style="display:inline-block;margin-top:11px;color:#edd9ac;font-size:12px;letter-spacing:1px">CÓDIGO: {{ticketCode}}</span></td></tr>
+          </table>
+          <p style="line-height:1.6">Adjuntamos tu entrada en PDF. También puedes volver a descargarla y guardar tu QR desde el enlace privado.</p>
+          <p style="margin:30px 0"><a href="{{ticketUrl}}" style="display:inline-block;padding:14px 22px;background:#091023;color:#f5f0e6;text-decoration:none;font-weight:bold">Ver mi entrada →</a></p>
+          <p style="margin:0;color:#637086;font-size:12px;line-height:1.5">La entrada es personal y no transferible. Muestra el QR al acceder al evento.</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
