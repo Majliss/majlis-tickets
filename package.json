@@ -1,6 +1,6 @@
 {
   "name": "tickets-majlis",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Prototipo visual inicial para `tickets.majlis.es`. Incluye la página privada de invitación y un primer diseño de panel de organización.",
   "main": "server.js",
   "scripts": {
