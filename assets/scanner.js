@@ -13,8 +13,15 @@
 
   function showResult(type, title, detail) {
     result.hidden = false;
-    result.className = `result ${type}`;
-    result.innerHTML = `<h2>${title}</h2><p>${detail}</p>`;
+    // Los datos del asistente vienen de una invitación y nunca deben
+    // interpretarse como HTML en el dispositivo de acceso.
+    const allowedTypes = new Set(['admitted', 'already_used', 'error']);
+    result.className = `result ${allowedTypes.has(type) ? type : 'error'}`;
+    const heading = document.createElement('h2');
+    heading.textContent = String(title || '');
+    const message = document.createElement('p');
+    message.textContent = String(detail || '');
+    result.replaceChildren(heading, message);
   }
 
   async function validate(qr) {
