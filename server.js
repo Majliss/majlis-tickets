@@ -403,6 +403,84 @@ async function finalizePaidInvitation(invitations, invitation, paidAt = new Date
   }
   return !alreadyIssued;
 }
+function manualTicketApproval(registration) {
+  const stage = String(registration.Stage || "").trim();
+  const paymentStatus = String(registration.Estado_pago || "").trim();
+  const paymentMethod = String(registration.Metodo_pago || "").trim();
+  if (stage !== "Pagado") return "";
+  if (paymentStatus === "Exento") return "exempt";
+  if (paymentStatus === "Pagado" && paymentMethod === "Efectivo") return "cash";
+  return "";
+}
+function contactNameParts(contact, fallbackName) {
+  const firstName = String(contact?.First_Name || "").trim();
+  const lastName = String(contact?.Last_Name || "").trim();
+  if (firstName || lastName) return { firstName, lastName };
+  const parts = String(fallbackName || "").trim().split(/\s+/).filter(Boolean);
+  return { firstName: parts.shift() || "Asistente", lastName: parts.join(" ") };
+}
+async function readZohoCampaign(campaignId) {
+  const fields = "id,Campaign_Name,Status,Start_Date,End_Date,Hora,Ciudad,Lugar,Aforo,Precio_reserva";
+  const data = await zohoRequest("GET", `Campaigns/${encodeURIComponent(campaignId)}?fields=${encodeURIComponent(fields)}`);
+  return data.data?.[0] || null;
+}
+async function finalizeManualTicket(invitation, paidAt) {
+  const alreadyIssued = invitation.status === "paid" && Boolean(invitation.ticket);
+  invitation.status = "paid";
+  invitation.paidAt = invitation.paidAt || paidAt || new Date().toISOString();
+  invitation.seatReservationExpiresAt = null;
+  issueTicket(invitation);
+  await writeInvitation(invitation);
+  await clearSeatReservation(invitation);
+  return !alreadyIssued;
+}
+async function issueApprovedManualTicket(registrationId) {
+  const fields = "id,Deal_Name,Contact_Name,Campaign_Source,Stage,Estado_pago,Metodo_pago,Fecha_pago,Amount,Next_Step";
+  const data = await zohoRequest("GET", `${zohoModuleApiName}/${encodeURIComponent(registrationId)}?fields=${encodeURIComponent(fields)}`);
+  const registration = data.data?.[0];
+  if (!registration) throw new Error("No se encontró la inscripción en Zoho.");
+  const approval = manualTicketApproval(registration);
+  if (!approval) throw new Error("Solo se puede emitir una entrada manual si Zoho indica Fase «Pagado» y el pago es «Efectivo» o «Exento».");
+  if (!registration.Campaign_Source?.id) throw new Error("La inscripción debe estar vinculada a una campaña/evento antes de emitir la entrada.");
+  const campaign = await readZohoCampaign(registration.Campaign_Source.id);
+  if (!campaign) throw new Error("No se encontró la campaña vinculada en Zoho.");
+  const contact = registration.Contact_Name?.id ? await readZohoContact(registration.Contact_Name.id) : null;
+  const name = contactNameParts(contact, registration.Contact_Name?.name || registration.Deal_Name);
+  const invitations = await readInvitations();
+  let invitation = invitations.find((item) => String(item.zohoInvitationId) === String(registration.id));
+  if (!invitation) {
+    invitation = {
+      zohoInvitationId: registration.id,
+      zohoContactId: registration.Contact_Name?.id || "",
+      token: crypto.randomBytes(32).toString("base64url"),
+      number: Math.max(0, ...invitations.map((item) => Number(item.number) || 0)) + 1,
+      source: "organizer",
+      status: "checkout_pending",
+      firstName: name.firstName,
+      lastName: name.lastName,
+      email: contact?.Email || "",
+      phone: contact?.Phone || contact?.Mobile || "",
+      event: campaignEvent(campaign),
+      createdAt: new Date().toISOString()
+    };
+    await writeInvitation(invitation);
+    try {
+      const reservation = await reserveSeat(invitation);
+      invitation.seatReservationExpiresAt = reservation.expiresAt;
+      await writeInvitation(invitation);
+    } catch (capacityError) {
+      invitation.status = "invited";
+      invitation.seatReservationExpiresAt = null;
+      await writeInvitation(invitation);
+      throw capacityError;
+    }
+  }
+  const paidAt = registration.Fecha_pago ? `${String(registration.Fecha_pago).slice(0, 10)}T12:00:00.000Z` : new Date().toISOString();
+  const issued = await finalizeManualTicket(invitation, paidAt);
+  const invitationUrl = `${appBaseUrl}/?token=${encodeURIComponent(invitation.token)}`;
+  if (registration.Next_Step !== invitationUrl) await updateZohoInvitation(registration.id, { Next_Step: invitationUrl });
+  return { issued, approval, invitationUrl, ticketCode: invitation.ticket.code, registrationId: registration.id };
+}
 async function reconcilePaidStripeSessions() {
   // Stripe reintenta sus webhooks, pero esta comprobación adicional cada cinco
   // minutos evita que un reinicio puntual del servidor deje un pago confirmado
@@ -803,6 +881,7 @@ http.createServer(async (req, res) => {
     const ticketPdfMatch = routePath.match(/^\/api\/invitations\/([^/]+)\/ticket\.pdf$/);
     const ticketQrMatch = routePath.match(/^\/api\/invitations\/([^/]+)\/ticket-qr\.png$/);
     const adminInvitationMatch = routePath.match(/^\/api\/admin\/invitations\/([^/]+)$/);
+    const manualTicketMatch = routePath.match(/^\/api\/admin\/invitations\/([^/]+)\/issue-manual-ticket$/);
 
     if (req.method === "POST" && routePath === "/api/stripe/webhook") {
       const rawBody = await getRawBody(req);
@@ -894,6 +973,10 @@ http.createServer(async (req, res) => {
     if (req.method === "GET" && routePath === "/api/admin/candidates") {
       if (!reviewAccessIsValid(req)) return error(res, 401, "Acceso CRM no autorizado.");
       return json(res, 200, { candidates: await invitationCandidates() });
+    }
+    if (manualTicketMatch && req.method === "POST") {
+      if (!reviewAccessIsValid(req)) return error(res, 401, "Acceso CRM no autorizado.");
+      return json(res, 200, await issueApprovedManualTicket(decodeURIComponent(manualTicketMatch[1])));
     }
     if (adminInvitationMatch && req.method === "GET") {
       if (!reviewAccessIsValid(req)) return error(res, 401, "Acceso CRM no autorizado.");
