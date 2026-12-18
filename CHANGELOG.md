@@ -3,6 +3,13 @@
 Este archivo registra únicamente cambios publicados o listos para publicar.
 No incluir datos personales, enlaces de invitación, secretos ni identificadores de pagos.
 
+## [1.0.2] - 2026-12-18
+
+### Operativa
+
+- Las inscripciones confirmadas en Zoho como `Pagado + Efectivo` o `Pagado + Exento` pueden emitir una entrada privada sin pasar por Stripe.
+- La emisión manual comprueba el estado en Zoho, vincula la entrada al evento/campaña, respeta el aforo y conserva el enlace en la Inscripción.
+
 ## [1.0.1] - 2026-12-08
 
 ### Seguridad
