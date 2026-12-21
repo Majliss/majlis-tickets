@@ -73,11 +73,11 @@ const mimeTypes = { ".css": "text/css; charset=utf-8", ".html": "text/html; char
 const secondTableEvent = {
   slug: "segunda-mesa-madrid-2026", name: "Segunda mesa de Majlis", edition: "Segunda mesa", city: "Madrid",
   date: "26 de diciembre de 2026", time: "10:00 - 13:30", venue: "Talent Garden Madrid",
-  address: "C. de Juan de Mariana, 15, Arganzuela, 28045 Madrid", priceCents: 3099,
+  address: "C. de Juan de Mariana, 15, 28045 Madrid", priceCents: 3099,
   topics: ["El futuro de la vivienda y la construcción", "Innovación en salud", "Oportunidades derivadas de la revolución agéntica", "Industria, transición energética, sostenibilidad y movilidad del futuro", "Negocio con el Golfo y el norte de África", "El mercado halal como oportunidad", "Finanzas e inversión ética", "Emprender y hacer crecer una empresa", "Trabajar en el sector público", "Impacto social y tercer sector", "Filantropía y fundaciones de la comunidad", "La imagen de la comunidad en los medios"]
 };
 const secondTableCampaignId = "1008272000000977001";
-const secondTableLocation = "Talent Garden Madrid, C. de Juan de Mariana, 15, Arganzuela, 28045 Madrid";
+const secondTableLocation = "Talent Garden Madrid, C. de Juan de Mariana, 15, 28045 Madrid";
 
 function localInvitations() { return JSON.parse(fs.readFileSync(invitationsPath, "utf8")); }
 function writeLocalInvitations(value) { fs.writeFileSync(invitationsPath, `${JSON.stringify(value, null, 2)}\n`); }

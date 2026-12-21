@@ -176642,12 +176642,12 @@ var secondTableEvent = {
   date: "26 de diciembre de 2026",
   time: "10:00 - 13:30",
   venue: "Talent Garden Madrid",
-  address: "C. de Juan de Mariana, 15, Arganzuela, 28045 Madrid",
+  address: "C. de Juan de Mariana, 15, 28045 Madrid",
   priceCents: 3099,
   topics: ["El futuro de la vivienda y la construcci\xF3n", "Innovaci\xF3n en salud", "Oportunidades derivadas de la revoluci\xF3n ag\xE9ntica", "Industria, transici\xF3n energ\xE9tica, sostenibilidad y movilidad del futuro", "Negocio con el Golfo y el norte de \xC1frica", "El mercado halal como oportunidad", "Finanzas e inversi\xF3n \xE9tica", "Emprender y hacer crecer una empresa", "Trabajar en el sector p\xFAblico", "Impacto social y tercer sector", "Filantrop\xEDa y fundaciones de la comunidad", "La imagen de la comunidad en los medios"]
 };
 var secondTableCampaignId = "1008272000000977001";
-var secondTableLocation = "Talent Garden Madrid, C. de Juan de Mariana, 15, Arganzuela, 28045 Madrid";
+var secondTableLocation = "Talent Garden Madrid, C. de Juan de Mariana, 15, 28045 Madrid";
 function localInvitations() {
   return JSON.parse(fs.readFileSync(invitationsPath, "utf8"));
 }
