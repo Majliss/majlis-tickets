@@ -117,7 +117,16 @@ function campaignEvent(campaign) {
 }
 function eventFromDatabase(row) {
   const { venue, address } = splitLocation(row.venue, row.address);
-  return { slug: row.event_slug, name: row.event_name, edition: row.edition, city: row.city, date: spanishDate(row.starts_at), time: databaseTime(row.starts_at), venue, address, priceCents: row.price_cents, capacity: Number(row.event_capacity || 0), topics: typeof row.topics === "string" ? JSON.parse(row.topics) : row.topics };
+  const event = { slug: row.event_slug, name: row.event_name, edition: row.edition, city: row.city, date: spanishDate(row.starts_at), time: databaseTime(row.starts_at), venue, address, priceCents: row.price_cents, capacity: Number(row.event_capacity || 0), topics: typeof row.topics === "string" ? JSON.parse(row.topics) : row.topics };
+  // También se aplica al leer entradas ya emitidas: el PDF se genera bajo
+  // demanda y debe mostrar la ubicación corregida aunque el registro antiguo
+  // de eventos aún no haya sido actualizado por el cron de Zoho.
+  if (event.slug === `campaign-${secondTableCampaignId}`) {
+    const corrected = splitLocation(secondTableLocation, secondTableLocation);
+    event.venue = corrected.venue;
+    event.address = corrected.address;
+  }
+  return event;
 }
 function invitationFromDatabase(row) {
   const ticket = row.ticket_code ? { code: row.ticket_code, qrToken: row.qr_token, status: row.ticket_status, issuedAt: row.paid_at?.toISOString?.() || row.paid_at, checkedInAt: row.checked_in_at?.toISOString?.() || row.checked_in_at } : null;
