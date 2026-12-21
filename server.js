@@ -73,9 +73,11 @@ const mimeTypes = { ".css": "text/css; charset=utf-8", ".html": "text/html; char
 const secondTableEvent = {
   slug: "segunda-mesa-madrid-2026", name: "Segunda mesa de Majlis", edition: "Segunda mesa", city: "Madrid",
   date: "26 de diciembre de 2026", time: "10:00 - 13:30", venue: "Talent Garden Madrid",
-  address: "C. de Juan de Mariana, 15, 28045 Madrid", priceCents: 3099,
+  address: "C. de Juan de Mariana, 15, Arganzuela, 28045 Madrid", priceCents: 3099,
   topics: ["El futuro de la vivienda y la construcción", "Innovación en salud", "Oportunidades derivadas de la revolución agéntica", "Industria, transición energética, sostenibilidad y movilidad del futuro", "Negocio con el Golfo y el norte de África", "El mercado halal como oportunidad", "Finanzas e inversión ética", "Emprender y hacer crecer una empresa", "Trabajar en el sector público", "Impacto social y tercer sector", "Filantropía y fundaciones de la comunidad", "La imagen de la comunidad en los medios"]
 };
+const secondTableCampaignId = "1008272000000977001";
+const secondTableLocation = "Talent Garden Madrid, C. de Juan de Mariana, 15, Arganzuela, 28045 Madrid";
 
 function localInvitations() { return JSON.parse(fs.readFileSync(invitationsPath, "utf8")); }
 function writeLocalInvitations(value) { fs.writeFileSync(invitationsPath, `${JSON.stringify(value, null, 2)}\n`); }
@@ -104,7 +106,12 @@ function ticketAddress(address) { return String(address || "").replace(/,?\s*\d{
 function campaignEvent(campaign) {
   const start = campaign.Start_Date || "";
   const time = String(campaign.Hora || "").trim() || "Por confirmar";
-  const location = String(campaign.Lugar || "").trim() || String(campaign.Ciudad || "").trim() || "Por confirmar";
+  // La dirección de la Segunda Mesa se mantiene como dato operativo de la
+  // plataforma hasta que el CRM quede actualizado. Evita que una sincronización
+  // vuelva a publicar una ubicación anterior en entradas ya emitidas.
+  const location = campaign.id === secondTableCampaignId
+    ? secondTableLocation
+    : (String(campaign.Lugar || "").trim() || String(campaign.Ciudad || "").trim() || "Por confirmar");
   const { venue, address } = splitLocation(location, location);
   return { slug: `campaign-${campaign.id}`, name: campaign.Campaign_Name, edition: campaign.Campaign_Name, city: campaign.Ciudad || "", date: spanishDate(start), startsAt: start, time, venue, address, priceCents: Math.round(Number(campaign.Precio_reserva || 0) * 100), capacity: Number(campaign.Aforo || 0), topics: campaign.id === "1008272000000977001" ? secondTableEvent.topics : [] };
 }

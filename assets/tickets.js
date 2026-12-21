@@ -177,7 +177,7 @@
       'BEGIN:VEVENT', 'UID:majlis-segunda-mesa-demo@majlis.es',
       'DTSTAMP:20261124T120000Z', 'DTSTART:20261226T090000Z',
       'DTEND:20261226T123000Z', 'SUMMARY:Segunda Mesa de Majlis - Madrid',
-      'LOCATION:Talent Garden Madrid\\, C. de Juan de Mariana\\, 15\\, 28045 Madrid',
+      'LOCATION:Talent Garden Madrid\\, C. de Juan de Mariana\\, 15\\, Arganzuela\\, 28045 Madrid',
       'DESCRIPTION:Tu entrada personal de Majlis. Lleva tu QR para acceder.',
       'END:VEVENT', 'END:VCALENDAR', ''
     ].join('\r\n');
